@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System users including students, mentors, and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["student", "mentor", "admin"] },
+        "studentId": { "type": "string", "description": "Only for students" },
+        "specialization": { "type": "string", "description": "Only for mentors" },
+        "bio": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Mentorship or counselling sessions.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "mentorId": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled", "completed"] },
+        "type": { "type": "string", "enum": ["academic", "career", "psychological"] },
+        "notes": { "type": "string" },
+        "feedback": { "type": "string" },
+        "rating": { "type": "number" }
+      },
+      "required": ["studentId", "mentorId", "startTime", "endTime", "status"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat messages between students and mentors.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "chatId": { "type": "string" }
+      },
+      "required": ["senderId", "receiverId", "text", "timestamp", "chatId"]
+    },
+    "Resource": {
+      "title": "Resource",
+      "description": "Articles, videos, and self-help materials.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "url": { "type": "string" },
+        "type": { "type": "string", "enum": ["article", "video", "pdf"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "url", "type"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/appointments/{appointmentId}": { "schema": "Appointment", "description": "Mentorship sessions" },
+    "/chats/{chatId}/messages/{messageId}": { "schema": "Message", "description": "Chat history" },
+    "/resources/{resourceId}": { "schema": "Resource", "description": "Library materials" }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "MentorAid",
+  "description": "A comprehensive student mentorship and counselling portal for educational institutions, providing dedicated interfaces for students, mentors, and administrators.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

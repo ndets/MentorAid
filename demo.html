@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentorAid - Demo Version</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { Users, Calendar, MessageSquare, BookOpen, LayoutDashboard, Star, CheckCircle2, AlertCircle } = lucide;
+
+        // Demo data based on our MySQL schema
+        const demoData = {
+            users: [
+                {
+                    id: 1,
+                    email: 'admin@mentoraid.com',
+                    role: 'admin',
+                    first_name: 'Admin',
+                    last_name: 'User',
+                    is_active: true
+                },
+                {
+                    id: 2,
+                    email: 'sarah.jenkins@mentoraid.com',
+                    role: 'mentor',
+                    first_name: 'Sarah',
+                    last_name: 'Jenkins',
+                    qualifications: 'PhD in Education',
+                    bio: '10+ years in academic counseling',
+                    is_available: true
+                },
+                {
+                    id: 3,
+                    email: 'john.student@mentoraid.com',
+                    role: 'student',
+                    first_name: 'John',
+                    last_name: 'Smith',
+                    program: 'Computer Science',
+                    year_of_study: 2
+                }
+            ],
+            appointments: [
+                {
+                    id: 1,
+                    student_id: 3,
+                    mentor_id: 2,
+                    appointment_date: '2024-12-20',
+                    start_time: '10:00:00',
+                    end_time: '11:00:00',
+                    status: 'confirmed',
+                    type: 'academic'
+                }
+            ],
+            resources: [
+                {
+                    id: 1,
+                    title: 'Mastering Time Management',
+                    type: 'article',
+                    description: 'A guide to balancing academics and personal life',
+                    url: 'https://example.com/time-management'
+                },
+                {
+                    id: 2,
+                    title: 'Interview Preparation Tips',
+                    type: 'video',
+                    description: 'Essential tips for acing job interviews',
+                    url: 'https://example.com/interview-tips'
+                }
+            ]
+        };
+
+        function Dashboard() {
+            const [activeTab, setActiveTab] = useState('overview');
+            const [currentUser, setCurrentUser] = useState(demoData.users[0]);
+
+            const stats = {
+                totalUsers: demoData.users.length,
+                totalMentors: demoData.users.filter(u => u.role === 'mentor').length,
+                totalStudents: demoData.users.filter(u => u.role === 'student').length,
+                totalAppointments: demoData.appointments.length,
+                totalResources: demoData.resources.length
+            };
+
+            const renderOverview = () => (
+                <div className="space-y-6">
+                    <h2 className="text-2xl font-bold text-gray-900">System Overview</h2>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                        <div className="bg-white p-6 rounded-lg shadow border-l-4 border-blue-500">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-600">Total Users</p>
+                                    <p className="text-2xl font-bold text-gray-900">{stats.totalUsers}</p>
+                                </div>
+                                <Users className="h-8 w-8 text-blue-500" />
+                            </div>
+                        </div>
+                        
+                        <div className="bg-white p-6 rounded-lg shadow border-l-4 border-green-500">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-600">Mentors</p>
+                                    <p className="text-2xl font-bold text-gray-900">{stats.totalMentors}</p>
+                                </div>
+                                <Star className="h-8 w-8 text-green-500" />
+                            </div>
+                        </div>
+                        
+                        <div className="bg-white p-6 rounded-lg shadow border-l-4 border-purple-500">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-600">Students</p>
+                                    <p className="text-2xl font-bold text-gray-900">{stats.totalStudents}</p>
+                                </div>
+                                <Users className="h-8 w-8 text-purple-500" />
+                            </div>
+                        </div>
+                        
+                        <div className="bg-white p-6 rounded-lg shadow border-l-4 border-orange-500">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-600">Appointments</p>
+                                    <p className="text-2xl font-bold text-gray-900">{stats.totalAppointments}</p>
+                                </div>
+                                <Calendar className="h-8 w-8 text-orange-500" />
+                            </div>
+                        </div>
+                        
+                        <div className="bg-white p-6 rounded-lg shadow border-l-4 border-red-500">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-600">Resources</p>
+                                    <p className="text-2xl font-bold text-gray-900">{stats.totalResources}</p>
+                                </div>
+                                <BookOpen className="h-8 w-8 text-red-500" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderUsers = () => (
+                <div className="space-y-6">
+                    <h2 className="text-2xl font-bold text-gray-900">User Management</h2>
+                    <div className="bg-white rounded-lg shadow overflow-hidden">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gray-50">
+                                <tr>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                                {demoData.users.map(user => (
+                                    <tr key={user.id}>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="flex items-center">
+                                                <div className="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                                                    <Users className="h-6 w-6 text-gray-600" />
+                                                </div>
+                                                <div className="ml-4">
+                                                    <div className="text-sm font-medium text-gray-900">
+                                                        {user.first_name} {user.last_name}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{user.email}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                user.role === 'admin' ? 'bg-purple-100 text-purple-800' :
+                                                user.role === 'mentor' ? 'bg-green-100 text-green-800' :
+                                                'bg-blue-100 text-blue-800'
+                                            }`}>
+                                                {user.role}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                user.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                                            }`}>
+                                                {user.is_active ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+
+            const renderAppointments = () => (
+                <div className="space-y-6">
+                    <h2 className="text-2xl font-bold text-gray-900">Recent Appointments</h2>
+                    <div className="space-y-4">
+                        {demoData.appointments.map(appointment => {
+                            const student = demoData.users.find(u => u.id === appointment.student_id);
+                            const mentor = demoData.users.find(u => u.id === appointment.mentor_id);
+                            
+                            return (
+                                <div key={appointment.id} className="bg-white p-6 rounded-lg shadow">
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <h3 className="text-lg font-medium text-gray-900">
+                                                {appointment.type.charAt(0).toUpperCase() + appointment.type.slice(1)} Session
+                                            </h3>
+                                            <p className="text-sm text-gray-500">
+                                                {student?.first_name} {student?.last_name} ↔ {mentor?.first_name} {mentor?.last_name}
+                                            </p>
+                                            <p className="text-sm text-gray-500">
+                                                {appointment.appointment_date} at {appointment.start_time.slice(0, 5)}
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                                                appointment.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                                                appointment.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                                                'bg-gray-100 text-gray-800'
+                                            }`}>
+                                                {appointment.status}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+
+            const renderResources = () => (
+                <div className="space-y-6">
+                    <h2 className="text-2xl font-bold text-gray-900">Resource Library</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {demoData.resources.map(resource => (
+                            <div key={resource.id} className="bg-white p-6 rounded-lg shadow hover:shadow-lg transition-shadow">
+                                <div className="flex items-center justify-between mb-4">
+                                    <BookOpen className="h-8 w-8 text-blue-500" />
+                                    <span className={`px-2 py-1 text-xs font-medium rounded ${
+                                        resource.type === 'article' ? 'bg-blue-100 text-blue-800' :
+                                        resource.type === 'video' ? 'bg-red-100 text-red-800' :
+                                        'bg-green-100 text-green-800'
+                                    }`}>
+                                        {resource.type}
+                                    </span>
+                                </div>
+                                <h3 className="text-lg font-medium text-gray-900 mb-2">{resource.title}</h3>
+                                <p className="text-sm text-gray-600 mb-4">{resource.description}</p>
+                                <a 
+                                    href={resource.url} 
+                                    target="_blank" 
+                                    className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                                >
+                                    View Resource →
+                                </a>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-gray-50">
+                    {/* Header */}
+                    <header className="bg-white shadow">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex items-center justify-between h-16">
+                                <div className="flex items-center">
+                                    <Users className="h-8 w-8 text-blue-600" />
+                                    <span className="ml-2 text-xl font-bold text-gray-900">MentorAid</span>
+                                </div>
+                                <div className="flex items-center space-x-4">
+                                    <span className="text-sm text-gray-700">
+                                        Welcome, {currentUser.first_name} {currentUser.last_name}
+                                    </span>
+                                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                                        currentUser.role === 'admin' ? 'bg-purple-100 text-purple-800' :
+                                        currentUser.role === 'mentor' ? 'bg-green-100 text-green-800' :
+                                        'bg-blue-100 text-blue-800'
+                                    }`}>
+                                        {currentUser.role}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Navigation */}
+                    <nav className="bg-white border-b">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex space-x-8">
+                                {[
+                                    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+                                    { id: 'users', label: 'Users', icon: Users },
+                                    { id: 'appointments', label: 'Appointments', icon: Calendar },
+                                    { id: 'resources', label: 'Resources', icon: BookOpen }
+                                ].map(tab => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => setActiveTab(tab.id)}
+                                        className={`flex items-center px-1 py-4 border-b-2 text-sm font-medium ${
+                                            activeTab === tab.id
+                                                ? 'border-blue-500 text-blue-600'
+                                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                        }`}
+                                    >
+                                        <tab.icon className="h-5 w-5 mr-2" />
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* Main Content */}
+                    <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+                        {activeTab === 'overview' && renderOverview()}
+                        {activeTab === 'users' && renderUsers()}
+                        {activeTab === 'appointments' && renderAppointments()}
+                        {activeTab === 'resources' && renderResources()}
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="bg-white border-t mt-12">
+                        <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+                            <div className="text-center text-sm text-gray-500">
+                                MentorAid Demo - MySQL Database Integration Ready
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        // Render the application
+        ReactDOM.render(<Dashboard />, document.getElementById('root'));
+    </script>
+</body>
+</html>
